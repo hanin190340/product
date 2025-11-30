@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Update Product</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+    <h1>Update Product</h1>
+
+    <label for="productId">Enter Product ID:</label>
+    <input type="number" id="productId" placeholder="e.g., 1">
+    <button onclick="fetchProduct()">Fetch Product</button>
+
+    <div id="updateForm" style="display:none; margin-top:20px;">
+        <label for="productName">Name:</label>
+        <input type="text" id="productName" placeholder="Product Name">
+        <label for="productStatus">Active:</label>
+        <select id="productStatus">
+            <option value="true">Active</option>
+            <option value="false">Inactive</option>
+        </select>
+        <button onclick="updateProduct()">Update Product</button>
+    </div>
+
+    <div id="result" class="result"></div>
+    <br>
+    <a href="index.html">Back to Home</a>
+</div>
+
+<script>
+    function fetchProduct() {
+        const id = document.getElementById('productId').value;
+        if (!id) return alert("Please enter a product ID.");
+
+        fetch(`http://localhost:9091/getById/${id}`)
+        .then(res => {
+            if (!res.ok) throw new Error("Product not found");
+            return res.json();
+        })
+        .then(product => {
+            document.getElementById('updateForm').style.display = "block";
+            document.getElementById('productName').value = product.name;
+            document.getElementById('productStatus').value = product.activeStatus;
+            document.getElementById('result').innerHTML = "";
+        })
+        .catch(err => {
+            document.getElementById('result').innerHTML = `<p style="color:red;">${err.message}</p>`;
+            document.getElementById('updateForm').style.display = "none";
+        });
+    }
+
+    function updateProduct() {
+        const id = document.getElementById('productId').value;
+        const name = document.getElementById('productName').value;
+        const active = document.getElementById('productStatus').value === "true";
+
+        fetch(`http://localhost:9091/update`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id, name, activeStatus: active })
+        })
+        .then(res => {
+            if (!res.ok) throw new Error("Failed to update product");
+            return res.json();
+        })
+        .then(data => {
+            document.getElementById('result').innerHTML = `<p style="color:green;">Product updated successfully!</p>`;
+        })
+        .catch(err => {
+            document.getElementById('result').innerHTML = `<p style="color:red;">${err.message}</p>`;
+        });
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Active Products</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+    <h1>Active Products</h1>
+    <button id="loadBtn">Load Active Products</button>
+
+    <div id="error" style="color:red;"></div>
+    <ul id="productList"></ul>
+
+    <br>
+    <a href="manage-products.html" class="back">⬅ Back to Home</a>
+</div>
+
+<script>
+    document.getElementById('loadBtn').addEventListener('click', async function() {
+        try {
+
+            const response = await fetch('http://localhost:9091/product/getAllActive');
+            if (!response.ok) throw new Error();
+
+            const products = await response.json();
+            const list = document.getElementById('productList');
+            list.innerHTML = '';
+            document.getElementById('error').innerText = '';
+
+            products.forEach(p => {
+                const item = document.createElement('li');
+                item.textContent = `ID: ${p.id}, Name: ${p.name}, Category: ${p.category}, Price: ${p.price}`;
+                list.appendChild(item);
+            });
+
+        } catch (e) {
+            document.getElementById('error').innerText = "⚠ Error loading active products!";
+        }
+    });
+</script>
+
+</body>
+</html>

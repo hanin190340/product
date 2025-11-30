@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delete Product</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+    <h1>Delete Product</h1>
+    <form id="deleteForm">
+        <input type="number" id="id" placeholder="Product ID" required><br><br>
+        <button type="submit">Delete Product</button>
+    </form>
+    <p id="message"></p>
+    <br>
+    <a href="index.html">Back to Home</a>
+</div>
+
+<script>
+    document.getElementById('deleteForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const id = parseInt(document.getElementById('id').value);
+
+        const response = await fetch(`http://localhost:9091/delete/${id}`, {
+            method: 'DELETE'
+        });
+        const result = await response.text();
+        document.getElementById('message').innerText = result;
+    });
+</script>
+</body>
+<br>
+<a href="/index.html">Back to Home</a>
+
+
+</html>

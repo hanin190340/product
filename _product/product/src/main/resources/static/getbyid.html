@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Get Product by ID</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+    <h1>Get Product by ID</h1>
+
+    <label for="productId">Enter Product ID:</label>
+    <input type="number" id="productId" placeholder="e.g., 1">
+    <button onclick="getProduct()">Get Product</button>
+
+    <div id="result" class="result"></div>
+    <br>
+    <a href="index.html">Back to Home</a>
+</div>
+
+<script>
+    function getProduct() {
+        const id = document.getElementById('productId').value;
+        if (!id) {
+            alert("Please enter a product ID.");
+            return;
+        }
+
+        fetch(`http://localhost:9091/getById/${id}`) // adjust URL according to your backend
+            .then(response => {
+                if (!response.ok) throw new Error("Product not found");
+                return response.json();
+            })
+            .then(data => {
+                const resultDiv = document.getElementById('result');
+                resultDiv.innerHTML = `
+                    <h3>Product Details:</h3>
+                    <p><strong>ID:</strong> ${data.id}</p>
+                    <p><strong>Name:</strong> ${data.name}</p>
+                    <p><strong>Status:</strong> ${data.active ? "Active" : "Inactive"}</p>
+                `;
+            })
+            .catch(err => {
+                document.getElementById('result').innerHTML = `<p style="color:red;">${err.message}</p>`;
+            });
+    }
+</script>
+</body>
+</html>
