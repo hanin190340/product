@@ -2,47 +2,74 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Add Product</title>
+    <title>Create Product</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="container">
-    <h1>Add Product</h1>
-    <form id="createForm">
-        <input type="text" id="name" placeholder="Product Name" required><br><br>
-        <input type="text" id="category" placeholder="Category" required><br><br>
-        <input type="number" id="price" placeholder="Price" required><br><br>
-        <input type="number" id="quantity" placeholder="Available Quantity" required><br><br>
-        <button type="submit">Add Product</button>
+
+<div class="card">
+    <h2>➕ Create New Product</h2>
+
+    <form id="form">
+        <label>Product Name</label>
+        <input id="name" placeholder="Product Name" required>
+
+        <label>Category</label>
+        <input id="category" placeholder="Category" required>
+
+        <label>Price</label>
+        <input id="price" type="number" placeholder="Price" required>
+
+        <label>Available Quantity</label>
+        <input id="qty" type="number" placeholder="Available Quantity" required>
+
+        <button class="btn-update" type="submit">Create</button>
     </form>
-    <p id="message"></p>
-    <br>
-    <a href="index.html">Back to Home</a>
+
+    <p id="msg"></p>
+    <a class="btn-back" href="index.html">⬅ Back to Home</a>
 </div>
 
 <script>
-    document.getElementById('createForm').addEventListener('submit', async function(e) {
+    const form = document.getElementById('form');
+    const nameInput = document.getElementById('name');
+    const categoryInput = document.getElementById('category');
+    const priceInput = document.getElementById('price');
+    const qtyInput = document.getElementById('qty');
+    const msg = document.getElementById('msg');
+
+    form.addEventListener('submit', async (e) => {
         e.preventDefault();
-        const product = {
-            name: document.getElementById('name').value,
-            category: document.getElementById('category').value,
-            price: parseFloat(document.getElementById('price').value),
-            availableQuantity: parseInt(document.getElementById('quantity').value)
+
+        const body = {
+            name: nameInput.value,
+            category: categoryInput.value,
+            price: parseFloat(priceInput.value),
+            availableQuantity: parseInt(qtyInput.value),
+            activeStatus: true
         };
 
-        const response = await fetch('http://localhost:9091/createProduct', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(product)
-        });
-        const result = await response.text();
-        document.getElementById('message').innerText = result;
+        try {
+            const res = await fetch("http://localhost:9091/createProduct", {
+                method: "POST",
+                headers: {"Content-Type":"application/json"},
+                body: JSON.stringify(body)
+            });
+
+            if (res.ok) {
+                msg.innerText = "🎉 Product Created Successfully!";
+                msg.style.color = "green";
+                form.reset();
+            } else {
+                msg.innerText = "❌ Error creating product!";
+                msg.style.color = "red";
+            }
+        } catch(err) {
+            msg.innerText = "⚠ Network Error: " + err.message;
+            msg.style.color = "red";
+        }
     });
 </script>
+
 </body>
-<br>
-<a href="/index.html">Back to Home</a>
-
-
 </html>

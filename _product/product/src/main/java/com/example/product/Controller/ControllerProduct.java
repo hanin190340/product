@@ -1,7 +1,7 @@
 package com.example.product.Controller;
 
+import com.example.product.Dto.ProductRequest;
 import com.example.product.Entity.Product;
-import com.example.product.Dto.ProductRequestDTO;
 import com.example.product.Service.ProductService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,12 +18,11 @@ public class ControllerProduct {
     ProductService productService;
 
     @PostMapping("/create")
-    public Product createProduct(@Valid @RequestBody Product requestObj) {
+    public ProductRequest createProduct(@Valid @RequestBody ProductRequest requestObj) {
         Product product = productService.saveProduct(requestObj);
-        requestObj.setCreateDate(new Date());
-        requestObj.setActiveStatus(true);
 
-        return product;
+
+        return ProductRequest.fromEntity(product);
     }
 
     @GetMapping("/getAll")
@@ -44,7 +43,7 @@ public class ControllerProduct {
     }
     
     @PutMapping("/update")
-    public Product updateProduct(@Valid @RequestBody Product product) throws Exception {
+    public Product updateProduct(@Valid @RequestBody ProductRequest product) throws Exception {
         return productService.updateProduct(product);
     }
 

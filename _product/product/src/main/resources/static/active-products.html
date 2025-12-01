@@ -1,45 +1,47 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Active Products</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="container">
-    <h1>Active Products</h1>
-    <button id="loadBtn">Load Active Products</button>
 
-    <div id="error" style="color:red;"></div>
-    <ul id="productList"></ul>
+<div class="card">
+    <h2>✅ Active Products</h2>
+    <button class="btn-update" id="btn">Load Active Products</button>
 
-    <br>
-    <a href="manage-products.html" class="back">⬅ Back to Home</a>
+    <p id="error"></p>
+    <ul id="list"></ul>
+    <a class="btn-back" href="index.html">⬅ Back to Home</a>
 </div>
 
 <script>
-    document.getElementById('loadBtn').addEventListener('click', async function() {
+    const btn = document.getElementById("btn");
+    const list = document.getElementById("list");
+    const error = document.getElementById("error");
+
+    btn.onclick = async () => {
+        error.innerText = "";
         try {
+            const res = await fetch("http://localhost:9091/getAllActive");
+            if (!res.ok) throw new Error("Failed to fetch active products");
 
-            const response = await fetch('http://localhost:9091/product/getAllActive');
-            if (!response.ok) throw new Error();
+            const data = await res.json();
+            list.innerHTML = "";
 
-            const products = await response.json();
-            const list = document.getElementById('productList');
-            list.innerHTML = '';
-            document.getElementById('error').innerText = '';
+            if (data.length === 0) {
+                list.innerHTML = "<li>No active products 😕</li>";
+                return;
+            }
 
-            products.forEach(p => {
-                const item = document.createElement('li');
-                item.textContent = `ID: ${p.id}, Name: ${p.name}, Category: ${p.category}, Price: ${p.price}`;
-                list.appendChild(item);
+            data.forEach(p => {
+                list.innerHTML += `<li>💡 ${p.name} — ${p.category} — ${p.price}$</li>`;
             });
-
-        } catch (e) {
-            document.getElementById('error').innerText = "⚠ Error loading active products!";
+        } catch(err) {
+            error.innerText = "⚠ " + err.message;
+            error.style.color = "red";
         }
-    });
+    };
 </script>
 
 </body>

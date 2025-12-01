@@ -1,50 +1,50 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Get Product by ID</title>
+    <title>Search Product</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="container">
-    <h1>Get Product by ID</h1>
 
-    <label for="productId">Enter Product ID:</label>
-    <input type="number" id="productId" placeholder="e.g., 1">
-    <button onclick="getProduct()">Get Product</button>
+<div class="card">
+    <h2>🔍 Search Product by ID</h2>
 
-    <div id="result" class="result"></div>
-    <br>
-    <a href="index.html">Back to Home</a>
+    <label>Product ID</label>
+    <input id="id" type="number" placeholder="Enter Product ID">
+    <button class="btn-update" id="btn">Search</button>
+
+    <p id="result"></p>
+    <a class="btn-back" href="index.html">⬅ Back to Home</a>
 </div>
 
 <script>
-    function getProduct() {
-        const id = document.getElementById('productId').value;
+    const btn = document.getElementById("btn");
+    const idInput = document.getElementById("id");
+    const result = document.getElementById("result");
+
+    btn.onclick = async () => {
+        const id = idInput.value.trim();
+        result.innerText = "";
+
         if (!id) {
-            alert("Please enter a product ID.");
+            result.innerText = "⚠ Please enter Product ID!";
+            result.style.color = "red";
             return;
         }
 
-        fetch(`http://localhost:9091/getById/${id}`) // adjust URL according to your backend
-            .then(response => {
-                if (!response.ok) throw new Error("Product not found");
-                return response.json();
-            })
-            .then(data => {
-                const resultDiv = document.getElementById('result');
-                resultDiv.innerHTML = `
-                    <h3>Product Details:</h3>
-                    <p><strong>ID:</strong> ${data.id}</p>
-                    <p><strong>Name:</strong> ${data.name}</p>
-                    <p><strong>Status:</strong> ${data.active ? "Active" : "Inactive"}</p>
-                `;
-            })
-            .catch(err => {
-                document.getElementById('result').innerHTML = `<p style="color:red;">${err.message}</p>`;
-            });
-    }
+        try {
+            const res = await fetch(`http://localhost:9091/getById/${id}`);
+            if (!res.ok) throw new Error("Product not found");
+
+            const p = await res.json();
+            result.innerText = `🟦 Name: ${p.name} — Category: ${p.category} — Price: ${p.price}$ — Qty: ${p.availableQuantity} — Active: ${p.activeStatus}`;
+            result.style.color = "green";
+        } catch(err) {
+            result.innerText = "❌ " + err.message;
+            result.style.color = "red";
+        }
+    };
 </script>
+
 </body>
 </html>

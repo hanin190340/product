@@ -2,77 +2,93 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Update Product</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div class="container">
-    <h1>Update Product</h1>
 
-    <label for="productId">Enter Product ID:</label>
-    <input type="number" id="productId" placeholder="e.g., 1">
-    <button onclick="fetchProduct()">Fetch Product</button>
+<div class="card">
+    <h2>✏️ Update Product</h2>
 
-    <div id="updateForm" style="display:none; margin-top:20px;">
-        <label for="productName">Name:</label>
-        <input type="text" id="productName" placeholder="Product Name">
-        <label for="productStatus">Active:</label>
-        <select id="productStatus">
-            <option value="true">Active</option>
-            <option value="false">Inactive</option>
+    <form id="form">
+        <label>Product ID *</label>
+        <input id="id" type="number" placeholder="Enter Product ID" required>
+
+        <label>New Name</label>
+        <input id="name" placeholder="Product Name">
+
+        <label>New Category</label>
+        <input id="category" placeholder="Category">
+
+        <label>New Price</label>
+        <input id="price" type="number" placeholder="Price">
+
+        <label>New Available Quantity</label>
+        <input id="qty" type="number" placeholder="Available Quantity">
+
+        <label>Active Status</label>
+        <select id="activeStatus">
+            <option value="">— Keep unchanged —</option>
+            <option value="true">Active ✅</option>
+            <option value="false">Inactive ❌</option>
         </select>
-        <button onclick="updateProduct()">Update Product</button>
-    </div>
 
-    <div id="result" class="result"></div>
-    <br>
-    <a href="index.html">Back to Home</a>
+        <button class="btn-update" type="submit">Update Product</button>
+    </form>
+
+    <p id="msg"></p>
+    <a class="btn-back" href="index.html">⬅ Back to Home</a>
 </div>
 
 <script>
-    function fetchProduct() {
-        const id = document.getElementById('productId').value;
-        if (!id) return alert("Please enter a product ID.");
+    const form = document.getElementById('form');
+    const idInput = document.getElementById('id');
+    const nameInput = document.getElementById('name');
+    const categoryInput = document.getElementById('category');
+    const priceInput = document.getElementById('price');
+    const qtyInput = document.getElementById('qty');
+    const activeStatusInput = document.getElementById('activeStatus');
+    const msg = document.getElementById('msg');
 
-        fetch(`http://localhost:9091/getById/${id}`)
-        .then(res => {
-            if (!res.ok) throw new Error("Product not found");
-            return res.json();
-        })
-        .then(product => {
-            document.getElementById('updateForm').style.display = "block";
-            document.getElementById('productName').value = product.name;
-            document.getElementById('productStatus').value = product.activeStatus;
-            document.getElementById('result').innerHTML = "";
-        })
-        .catch(err => {
-            document.getElementById('result').innerHTML = `<p style="color:red;">${err.message}</p>`;
-            document.getElementById('updateForm').style.display = "none";
-        });
-    }
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
 
-    function updateProduct() {
-        const id = document.getElementById('productId').value;
-        const name = document.getElementById('productName').value;
-        const active = document.getElementById('productStatus').value === "true";
+        const id = idInput.value.trim();
+        if (!id) {
+            msg.innerText = "⚠ Please enter the Product ID!";
+            msg.style.color = "red";
+            return;
+        }
 
-        fetch(`http://localhost:9091/update`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ id, name, activeStatus: active })
-        })
-        .then(res => {
-            if (!res.ok) throw new Error("Failed to update product");
-            return res.json();
-        })
-        .then(data => {
-            document.getElementById('result').innerHTML = `<p style="color:green;">Product updated successfully!</p>`;
-        })
-        .catch(err => {
-            document.getElementById('result').innerHTML = `<p style="color:red;">${err.message}</p>`;
-        });
-    }
+        const body = {};
+        if (nameInput.value) body.name = nameInput.value;
+        if (categoryInput.value) body.category = categoryInput.value;
+        if (priceInput.value) body.price = parseFloat(priceInput.value);
+        if (qtyInput.value) body.availableQuantity = parseInt(qtyInput.value);
+        if (activeStatusInput.value !== "") body.activeStatus = activeStatusInput.value === "true";
+
+        try {
+            const res = await fetch(`http://localhost:9091/update/${id}`, {
+                method: "PUT",
+                headers: {"Content-Type":"application/json"},
+                body: JSON.stringify(body)
+            });
+
+            if (res.ok) {
+                msg.innerText = "✏️ Product Updated Successfully!";
+                msg.style.color = "green";
+                form.reset();
+            } else {
+                const data = await res.json();
+                msg.innerText = "❌ Update Failed: " + (data.message || "Product not found");
+                msg.style.color = "red";
+            }
+        } catch(err) {
+            msg.innerText = "⚠ Network Error: " + err.message;
+            msg.style.color = "red";
+        }
+    });
 </script>
+
 </body>
 </html>

@@ -1,5 +1,6 @@
 package com.example.product.Service;
 
+import com.example.product.Dto.ProductRequest;
 import com.example.product.Entity.Product;
 import com.example.product.Repository.RepositoryProduct;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,7 +19,8 @@ public class ProductService {
         return repositoryProduct.findAll();
     }
 
-    public Product saveProduct(Product product) {
+    public Product saveProduct(ProductRequest productRequest) {
+        Product product = ProductRequest.toEntity(productRequest);
         product.setCreateDate(new java.util.Date());
         product.setActiveStatus(Boolean.TRUE);
         return repositoryProduct.save(product);
@@ -37,7 +39,8 @@ public class ProductService {
 
 
 
-    public Product updateProduct(Product product) throws Exception {
+    public Product updateProduct(ProductRequest productRequest) throws Exception {
+        Product product = ProductRequest.toEntity(productRequest);
         Product existingProduct = repositoryProduct.findById(product.getId()).get();
         if (!Boolean.TRUE.equals(existingProduct.getActiveStatus())) {
             throw new Exception("Product is not active");
