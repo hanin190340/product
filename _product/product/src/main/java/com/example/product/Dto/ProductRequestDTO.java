@@ -1,4 +1,4 @@
-package com.example.product.Entity;
+package com.example.product.Dto;
 
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotEmpty;
